@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FORCED REST DEVICE</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f9f8f6;
+    --surface: #ffffff;
+    --surface2: #f2f1ee;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.20);
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9993;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --blue-dark: #0C447C;
+    --green: #1D9E75;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    padding: 2.5rem 1.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  /* HEADER */
+  .header { text-align: center; }
+  .device-tag {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .page-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+
+  /* QUOTE */
+  .quote-strip {
+    border-left: 2.5px solid var(--blue);
+    padding: 0.75rem 1rem 0.75rem 1.25rem;
+    background: var(--blue-light);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .quote-text {
+    font-size: 14px;
+    color: var(--blue-dark);
+    line-height: 1.85;
+    font-style: italic;
+  }
+
+  /* CONGRATS */
+  .congrats-box {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .congrats-label {
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .congrats-body {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  /* QUESTION */
+  .question-section { display: flex; flex-direction: column; gap: 14px; }
+  .question-label {
+    font-size: 13px;
+    color: var(--text2);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .dur-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .dur-btn {
+    padding: 1.1rem 0.75rem;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.12s, background 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dur-btn:active { transform: scale(0.97); }
+  .dur-btn.selected {
+    border: 2px solid var(--blue);
+    background: var(--blue-light);
+  }
+  .dur-num {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .dur-btn.selected .dur-num { color: var(--blue-dark); }
+  .dur-unit { font-size: 12px; color: var(--text3); }
+
+  /* SUBMIT */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--text);
+    color: var(--surface);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .submit-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .submit-btn:active:not(:disabled) { opacity: 0.75; }
+
+  /* THANKS */
+  #thanks-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+    text-align: center;
+    padding-top: 1rem;
+  }
+  .check-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .check-icon {
+    width: 28px;
+    height: 28px;
+    stroke: var(--blue);
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .thanks-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .thanks-body {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .summary-card {
+    width: 100%;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 18px;
+    font-size: 14px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-key { color: var(--text3); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .summary-val { font-weight: 500; color: var(--text); }
+  .summary-val.highlight { color: var(--blue); }
+
+  .again-btn {
+    font-size: 13px;
+    color: var(--text3);
+    padding: 10px 24px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .again-btn:active { background: var(--surface2); }
+
+  /* LOADING */
+  #loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(249,248,246,0.75);
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--text2);
+  }
+  #loading-overlay.show { display: flex; }
+
+  /* CONFIG SETUP (first-time) */
+  #setup-screen {
+    display: none;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .setup-title { font-size: 18px; font-weight: 500; color: var(--text); }
+  .setup-body { font-size: 14px; color: var(--text2); line-height: 1.7; }
+  .setup-input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .setup-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--text);
+    color: var(--surface);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">기록 중...</div>
+
+<!-- SETUP (최초 1회) -->
+<div class="page" id="setup-screen">
+  <div class="header">
+    <div class="device-tag">FORCED REST DEVICE</div>
+    <div class="page-title">초기 설정</div>
+  </div>
+  <div class="setup-body">
+    이 페이지를 처음 사용하는 기기입니다.<br>
+    현황판과 동일한 API 키와 Bin ID를 입력해주세요.
+  </div>
+  <input class="setup-input" type="text" id="setup-apikey" placeholder="X-Master-Key" />
+  <input class="setup-input" type="text" id="setup-binid" placeholder="Bin ID" style="margin-top:-0.5rem;" />
+  <button class="setup-btn" onclick="saveSetup()">저장하고 시작하기</button>
+</div>
+
+<!-- MAIN FORM -->
+<div class="page" id="main-form" style="display:none;">
+  <div class="header">
+    <div class="device-tag">FORCED REST DEVICE</div>
+    <div class="page-title">Your pause is over.</div>
+    <div class="page-sub">당신의 멈춤을 아카이브에 더해주세요.<br>Add yours to the archive.</div>
+  </div>
+
+  <div class="quote-strip">
+    <div class="quote-text">
+      물은 아직 차오르고 있습니다.<br>
+      두 손은 잠시 묶여 있습니다.<br>
+      지금은 아무것도 신경 쓰지 않아도 됩니다.<br>
+      몇 초 동안, 그냥 기다려 보세요.
+    </div>
+  </div>
+
+  <div class="congrats-box">
+    <div class="congrats-label">방금 당신은</div>
+    <div class="congrats-body">아무것도 하지 않는 시간을<br>보냈습니다.</div>
+  </div>
+
+  <div class="question-section">
+    <div class="question-label">
+      How long was your pause?<br>
+      <span style="color:var(--text3); font-size:12px;">얼마나 기다리셨나요?</span>
+    </div>
+    <div class="dur-grid">
+      <button class="dur-btn" data-sec="5" onclick="selectDur(this)">
+        <span class="dur-num">5</span>
+        <span class="dur-unit">seconds</span>
+      </button>
+      <button class="dur-btn" data-sec="10" onclick="selectDur(this)">
+        <span class="dur-num">10</span>
+        <span class="dur-unit">seconds</span>
+      </button>
+      <button class="dur-btn" data-sec="15" onclick="selectDur(this)">
+        <span class="dur-num">15</span>
+        <span class="dur-unit">seconds</span>
+      </button>
+      <button class="dur-btn" data-sec="20" onclick="selectDur(this)">
+        <span class="dur-num">20+</span>
+        <span class="dur-unit">seconds</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" disabled onclick="submitPause()">
+    아카이브에 기록하기 · Add to Archive
+  </button>
+</div>
+
+<!-- THANKS -->
+<div class="page" id="thanks-screen">
+  <div class="check-circle">
+    <svg class="check-icon" viewBox="0 0 24 24">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  </div>
+  <div>
+    <div class="thanks-title">기록되었습니다.</div>
+  </div>
+  <div class="thanks-body">
+    당신의 멈춤이 아카이브에 추가되었어요.<br>
+    Your pause has been added to the archive.
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-row">
+      <span class="summary-key">Today's Pauses</span>
+      <span class="summary-val" id="t-count">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-key">Total Rest Time</span>
+      <span class="summary-val" id="t-total">—</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-key">Your Pause</span>
+      <span class="summary-val highlight" id="t-yours">—</span>
+    </div>
+  </div>
+
+  <div class="quote-strip" style="width:100%; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+    <div class="quote-text">
+      보이지 않던 시간들이<br>
+      모여 하나의 덩어리가 됩니다.
+    </div>
+  </div>
+
+  <button class="again-btn" onclick="resetForm()">한 번 더 기록하기</button>
+</div>
+
+<script>
+const CONFIG_KEY = 'frd_config_v1';
+let selectedSec = null;
+
+function getConfig() {
+  try { return JSON.parse(localStorage.getItem(CONFIG_KEY)) || {}; } catch(e) { return {}; }
+}
+function saveSetup() {
+  const apikey = document.getElementById('setup-apikey').value.trim();
+  const binid = document.getElementById('setup-binid').value.trim();
+  if (!apikey || !binid) { alert('두 항목 모두 입력해주세요.'); return; }
+  localStorage.setItem(CONFIG_KEY, JSON.stringify({ apikey, binid }));
+  showMainForm();
+}
+
+function showMainForm() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('main-form').style.display = 'flex';
+  document.getElementById('thanks-screen').style.display = 'none';
+}
+
+function checkConfig() {
+  const cfg = getConfig();
+  if (cfg.apikey && cfg.binid) {
+    showMainForm();
+  } else {
+    document.getElementById('setup-screen').style.display = 'flex';
+  }
+}
+
+function selectDur(btn) {
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedSec = parseInt(btn.dataset.sec);
+  document.getElementById('submit-btn').disabled = false;
+}
+
+async function submitPause() {
+  if (!selectedSec) return;
+  const cfg = getConfig();
+  const overlay = document.getElementById('loading-overlay');
+  overlay.classList.add('show');
+
+  try {
+    // 현재 데이터 가져오기
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binid}/latest`, {
+      headers: { 'X-Master-Key': cfg.apikey }
+    });
+    const json = await res.json();
+    const all = json.record?.pauses || [];
+
+    // 새 항목 추가
+    const entry = { ts: Date.now(), dur: selectedSec };
+    all.push(entry);
+
+    // 저장
+    await fetch(`https://api.jsonbin.io/v3/b/${cfg.binid}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': cfg.apikey },
+      body: JSON.stringify({ pauses: all })
+    });
+
+    // 오늘 통계 계산
+    const today = new Date().toDateString();
+    const todayData = all.filter(p => new Date(p.ts).toDateString() === today);
+    const count = todayData.length;
+    const totalSec = todayData.reduce((s, p) => s + (p.dur || 0), 0);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+
+    document.getElementById('t-count').textContent = count + '번';
+    document.getElementById('t-total').textContent = (mins > 0 ? mins + 'min ' : '') + secs + 'sec';
+    document.getElementById('t-yours').textContent = selectedSec + ' seconds';
+
+    overlay.classList.remove('show');
+    document.getElementById('main-form').style.display = 'none';
+    document.getElementById('thanks-screen').style.display = 'flex';
+
+  } catch(e) {
+    overlay.classList.remove('show');
+    alert('기록 중 오류가 발생했습니다. 네트워크를 확인해주세요.');
+  }
+}
+
+function resetForm() {
+  selectedSec = null;
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('main-form').style.display = 'flex';
+  document.getElementById('thanks-screen').style.display = 'none';
+}
+
+checkConfig();
+</script>
+</body>
+</html>
